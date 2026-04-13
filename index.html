@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>爪印宠友圈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+:root{--primary:#FF6B6B;--primary-light:#FFE0E0;--primary-dark:#E85555;--secondary:#4ECDC4;--secondary-light:#E0F7F5;--accent:#FFE66D;--accent-dark:#F5D432;--bg:#F8F9FE;--card:#FFFFFF;--text:#2D3436;--text-secondary:#636E72;--text-muted:#B2BEC3;--border:#F0F0F5;--shadow:0 2px 16px rgba(0,0,0,0.06);--radius:16px;--radius-sm:10px;--radius-full:50px;--safe-bottom:env(safe-area-inset-bottom,0px);--green:#00B894;--green-light:#E0FFF5;--yellow:#FDCB6E;--yellow-light:#FFF9E6;--red:#FF6B6B;--red-light:#FFE0E0;--blue:#74B9FF;--blue-light:#EBF5FF;--purple:#A29BFE;--purple-light:#F0EEFF}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh;width:100vw}
+.app-container{width:100%;max-width:430px;height:100vh;margin:0 auto;position:relative;overflow:hidden;background:var(--bg)}
+.page{position:absolute;top:0;left:0;width:100%;height:100%;padding-bottom:calc(70px + var(--safe-bottom));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;opacity:0;transform:translateY(20px);pointer-events:none;transition:all .35s cubic-bezier(.4,0,.2,1)}
+.page.active{opacity:1;transform:translateY(0);pointer-events:auto}
+.page::-webkit-scrollbar{display:none}
+.bottom-nav{position:absolute;bottom:0;left:0;width:100%;height:calc(70px + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:rgba(255,255,255,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--border);z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 12px;border-radius:12px;transition:all .3s;position:relative}
+.nav-item i{font-size:22px;color:var(--text-muted);transition:all .3s}
+.nav-item span{font-size:10px;color:var(--text-muted);font-weight:500;transition:all .3s}
+.nav-item.active i{color:var(--primary)}.nav-item.active span{color:var(--primary);font-weight:700}
+.nav-item.center-btn{margin-top:-20px;background:linear-gradient(135deg,var(--primary),#FF8E8E);width:56px;height:56px;border-radius:50%;padding:0;justify-content:center;gap:0;box-shadow:0 4px 20px rgba(255,107,107,.4)}
+.nav-item.center-btn i{color:#fff;font-size:24px}.nav-item.center-btn span{display:none}
+.header{padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between}
+.header-title{font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--primary),#FF8E8E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header-icon{width:40px;height:40px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s}
+.header-icon:active{transform:scale(.92)}.header-icon i{color:var(--text);font-size:16px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin:0 20px 12px;box-shadow:var(--shadow);transition:transform .2s}
+.card:active{transform:scale(.985)}
+.section-title{font-size:16px;font-weight:700;margin:20px 20px 10px;display:flex;align-items:center;justify-content:space-between}
+.section-title .more{font-size:12px;color:var(--text-muted);font-weight:400;cursor:pointer}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:var(--radius-full);font-size:11px;font-weight:600}
+.badge-green{background:var(--green-light);color:var(--green)}.badge-yellow{background:var(--yellow-light);color:#E17055}.badge-red{background:var(--red-light);color:var(--red)}.badge-blue{background:var(--blue-light);color:#0984E3}.badge-purple{background:var(--purple-light);color:#6C5CE7}
+.pet-selector{display:flex;gap:12px;padding:0 20px;margin-bottom:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}.pet-selector::-webkit-scrollbar{display:none}
+.pet-avatar{flex-shrink:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.pet-avatar .avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#FFE0E0,#FFD0D0);display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid transparent;transition:all .3s;position:relative}
+.pet-avatar.active .avatar{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-light)}
+.pet-avatar .name{font-size:11px;color:var(--text-secondary);font-weight:500}.pet-avatar.active .name{color:var(--primary);font-weight:700}
+.pet-add .avatar{background:var(--border)!important;border:2px dashed var(--text-muted)!important}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 20px;margin-bottom:16px}
+.quick-action{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.quick-action .icon-wrap{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .2s}
+.quick-action:active .icon-wrap{transform:scale(.9)}.quick-action .label{font-size:11px;color:var(--text-secondary);font-weight:500}
+.health-score-card{background:linear-gradient(135deg,#FFF5F5,#FFF0F0);border:1px solid #FFE0E0;border-radius:var(--radius);padding:20px;margin:0 20px 12px;display:flex;align-items:center;gap:20px}
+.score-ring{position:relative;width:100px;height:100px;flex-shrink:0}.score-ring svg{transform:rotate(-90deg)}
+.score-ring .score-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.score-ring .score-number{font-size:28px;font-weight:900;color:var(--primary);line-height:1}.score-ring .score-label{font-size:10px;color:var(--text-muted)}
+.score-details{flex:1}.score-details h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.score-item{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:var(--text-secondary)}.score-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.alert-banner{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border-radius:var(--radius);padding:14px 16px;margin:0 20px 12px;display:flex;align-items:center;gap:12px;cursor:pointer;animation:pulse-gentle 2s ease-in-out infinite}
+@keyframes pulse-gentle{0%,100%{transform:scale(1)}50%{transform:scale(1.01)}}
+.alert-banner .alert-icon{width:40px;height:40px;border-radius:12px;background:rgba(255,152,0,.15);display:flex;align-items:center;justify-content:center;font-size:18px;color:#E65100}
+.alert-banner .alert-text{flex:1}.alert-banner .alert-title{font-size:13px;font-weight:700;color:#E65100}.alert-banner .alert-desc{font-size:11px;color:#BF360C;margin-top:2px}
+.daily-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px;margin-bottom:16px}
+.daily-item{background:var(--card);border-radius:var(--radius-sm);padding:14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s}
+.daily-item:active{transform:scale(.96)}.daily-item .di-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.daily-item .di-info{flex:1}.daily-item .di-label{font-size:11px;color:var(--text-muted)}.daily-item .di-value{font-size:15px;font-weight:700}
+.health-tabs{display:flex;gap:0;padding:0 20px;margin-bottom:16px;background:var(--card);border-radius:var(--radius-sm);box-shadow:var(--shadow);overflow:hidden}
+.health-tab{flex:1;padding:12px 0;text-align:center;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .3s;position:relative}
+.health-tab.active{color:var(--primary);font-weight:700;background:var(--primary-light)}
+.health-tab.active::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:20px;height:3px;background:var(--primary);border-radius:3px}
+.timeline{padding:0 20px}.timeline-item{display:flex;gap:12px;padding-bottom:20px;position:relative}
+.timeline-item::before{content:'';position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--border)}
+.timeline-item:last-child::before{display:none}
+.timeline-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;z-index:1}
+.timeline-content{flex:1;background:var(--card);border-radius:var(--radius-sm);padding:12px;box-shadow:var(--shadow)}
+.timeline-content .tc-title{font-size:14px;font-weight:600}.timeline-content .tc-date{font-size:11px;color:var(--text-muted);margin-top:2px}.timeline-content .tc-desc{font-size:12px;color:var(--text-secondary);margin-top:4px}
+.weight-chart{padding:16px;background:var(--card);border-radius:var(--radius);margin:0 20px 12px;box-shadow:var(--shadow)}
+.weight-chart canvas{width:100%!important;height:160px!important}
+.scan-hero{text-align:center;padding:30px 20px 20px}
+.scan-hero .scan-circle{width:180px;height:180px;border-radius:50%;margin:0 auto 20px;position:relative;display:flex;align-items:center;justify-content:center}
+.scan-circle .ring{position:absolute;width:100%;height:100%;border-radius:50%;border:3px solid var(--primary-light);animation:scan-ring 2s ease-in-out infinite}
+.scan-circle .ring:nth-child(2){width:85%;height:85%;animation-delay:.3s;border-color:rgba(255,107,107,.3)}
+.scan-circle .ring:nth-child(3){width:70%;height:70%;animation-delay:.6s;border-color:rgba(255,107,107,.15)}
+@keyframes scan-ring{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.05);opacity:.7}}
+.scan-circle .scan-icon{font-size:60px;z-index:1}
+.scan-hero h2{font-size:20px;font-weight:700;margin-bottom:6px}.scan-hero p{font-size:13px;color:var(--text-secondary)}
+.scan-options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 20px;margin-bottom:20px}
+.scan-option{background:var(--card);border-radius:var(--radius);padding:20px 16px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:all .3s;border:2px solid transparent}
+.scan-option:hover{border-color:var(--primary-light)}.scan-option:active{transform:scale(.96)}
+.scan-option .so-icon{width:52px;height:52px;border-radius:16px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.scan-option .so-title{font-size:14px;font-weight:700;margin-bottom:3px}.scan-option .so-desc{font-size:11px;color:var(--text-muted)}
+.scan-option .so-tag{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:var(--radius-full);font-size:10px;font-weight:600}
+.ai-consult-card{background:linear-gradient(135deg,#667eea,#764ba2);border-radius:var(--radius);padding:20px;margin:0 20px 12px;color:#fff;display:flex;align-items:center;gap:16px;cursor:pointer;box-shadow:0 4px 20px rgba(102,126,234,.3)}
+.ai-consult-card .acc-icon{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px}
+.ai-consult-card .acc-info{flex:1}.ai-consult-card .acc-title{font-size:16px;font-weight:700}.ai-consult-card .acc-desc{font-size:12px;opacity:.85;margin-top:2px}
+.ai-consult-card .acc-btn{padding:8px 16px;background:rgba(255,255,255,.25);border-radius:var(--radius-full);font-size:12px;font-weight:600;white-space:nowrap}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal-content{width:100%;max-width:430px;background:var(--card);border-radius:24px 24px 0 0;padding:24px 20px calc(24px + var(--safe-bottom));transform:translateY(100%);transition:transform .4s cubic-bezier(.4,0,.2,1);max-height:85vh;overflow-y:auto}
+.modal-overlay.show .modal-content{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 16px}
+.shop-banner{background:linear-gradient(135deg,var(--secondary),#45B7D1);border-radius:var(--radius);margin:0 20px 16px;padding:20px;color:#fff;position:relative;overflow:hidden}
+.shop-banner::after{content:'🐾';position:absolute;right:16px;bottom:-10px;font-size:60px;opacity:.2}
+.shop-banner h3{font-size:18px;font-weight:700}.shop-banner p{font-size:12px;opacity:.85;margin-top:4px}
+.shop-cats{display:flex;gap:10px;padding:0 20px;margin-bottom:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}.shop-cats::-webkit-scrollbar{display:none}
+.shop-cat{flex-shrink:0;padding:8px 18px;border-radius:var(--radius-full);font-size:13px;font-weight:500;background:var(--card);color:var(--text-secondary);cursor:pointer;box-shadow:var(--shadow);transition:all .3s}
+.shop-cat.active{background:var(--primary);color:#fff}
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px;margin-bottom:20px}
+.product-card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s}
+.product-card:active{transform:scale(.97)}
+.product-card .pc-img{width:100%;height:140px;display:flex;align-items:center;justify-content:center;font-size:48px}
+.product-card .pc-info{padding:10px 12px}.product-card .pc-name{font-size:13px;font-weight:600;line-height:1.3}.product-card .pc-tag{font-size:10px;color:var(--primary);margin-top:3px}
+.product-card .pc-price{font-size:16px;font-weight:900;color:var(--primary);margin-top:6px}.product-card .pc-price .unit{font-size:11px;font-weight:400}
+.product-card .pc-original{font-size:11px;color:var(--text-muted);text-decoration:line-through;margin-left:4px}
+.profile-header{text-align:center;padding:20px;margin:0 20px 16px;background:linear-gradient(135deg,var(--primary),#FF8E8E);border-radius:var(--radius);color:#fff}
+.profile-header .ph-avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.25);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:36px;border:3px solid rgba(255,255,255,.5)}
+.profile-header .ph-name{font-size:18px;font-weight:700}.profile-header .ph-desc{font-size:12px;opacity:.85;margin-top:2px}
+.vip-card{background:linear-gradient(135deg,#2D3436,#636E72);border-radius:var(--radius);padding:16px 20px;margin:0 20px 16px;color:#fff;display:flex;align-items:center;gap:14px;cursor:pointer}
+.vip-card .vc-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));display:flex;align-items:center;justify-content:center;font-size:20px}
+.vip-card .vc-info{flex:1}.vip-card .vc-title{font-size:15px;font-weight:700}.vip-card .vc-desc{font-size:11px;opacity:.7}
+.menu-list{background:var(--card);border-radius:var(--radius);margin:0 20px 12px;box-shadow:var(--shadow);overflow:hidden}
+.menu-item{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;transition:background .2s;border-bottom:1px solid var(--border)}
+.menu-item:last-child{border-bottom:none}.menu-item:active{background:var(--bg)}
+.menu-item .mi-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.menu-item .mi-label{flex:1;font-size:14px;font-weight:500}.menu-item .mi-arrow{color:var(--text-muted);font-size:12px}.menu-item .mi-badge{margin-left:auto;margin-right:8px}
+.record-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.record-modal.show{opacity:1;pointer-events:auto}
+.record-form{width:100%;max-width:430px;background:var(--card);border-radius:24px 24px 0 0;padding:24px 20px calc(24px + var(--safe-bottom));transform:translateY(100%);transition:transform .4s cubic-bezier(.4,0,.2,1);max-height:80vh;overflow-y:auto}
+.record-modal.show .record-form{transform:translateY(0)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text-secondary)}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:inherit;outline:none;transition:border-color .3s;background:var(--bg)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary)}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--primary),#FF8E8E);color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:transform .2s;box-shadow:0 4px 16px rgba(255,107,107,.3)}
+.btn-primary:active{transform:scale(.97)}
+.btn-secondary{width:100%;padding:14px;background:var(--bg);color:var(--text-secondary);border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:8px}
+.ai-chat{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);z-index:300;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s}
+.ai-chat.show{opacity:1;pointer-events:auto}.ai-chat.show .chat-inner{transform:translateX(0)}
+.chat-inner{width:100%;max-width:430px;height:100%;margin:0 auto;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.chat-header{padding:16px 20px;display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--border)}
+.chat-header .back-btn{width:36px;height:36px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-size:14px}
+.chat-header .ch-info{flex:1}.chat-header .ch-name{font-size:15px;font-weight:700}.chat-header .ch-status{font-size:11px;color:var(--green)}
+.chat-messages{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:80%;display:flex;gap:8px}.msg.ai{align-self:flex-start}.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg .msg-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.msg.ai .msg-avatar{background:var(--primary-light)}.msg.user .msg-avatar{background:var(--blue-light)}
+.msg .msg-bubble{padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5}
+.msg.ai .msg-bubble{background:var(--card);box-shadow:var(--shadow);border-top-left-radius:4px}
+.msg.user .msg-bubble{background:linear-gradient(135deg,var(--primary),#FF8E8E);color:#fff;border-top-right-radius:4px}
+.chat-input{padding:12px 20px calc(12px + var(--safe-bottom));background:var(--card);border-top:1px solid var(--border);display:flex;gap:10px;align-items:center}
+.chat-input input{flex:1;padding:10px 16px;border:2px solid var(--border);border-radius:var(--radius-full);font-size:14px;font-family:inherit;outline:none;background:var(--bg)}
+.chat-input input:focus{border-color:var(--primary)}
+.chat-input .send-btn{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#FF8E8E);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0}
+.typing-dots{display:flex;gap:4px;padding:4px 0}.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--text-muted);animation:typing 1.4s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+.hospital-card{background:var(--card);border-radius:var(--radius);padding:16px;margin:0 20px 10px;box-shadow:var(--shadow);display:flex;gap:12px;cursor:pointer;transition:transform .2s}
+.hospital-card:active{transform:scale(.98)}
+.hospital-card .hc-img{width:70px;height:70px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.hospital-card .hc-info{flex:1}.hospital-card .hc-name{font-size:14px;font-weight:700}.hospital-card .hc-addr{font-size:11px;color:var(--text-muted);margin-top:3px}
+.hospital-card .hc-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.hospital-card .hc-tag{padding:2px 8px;border-radius:var(--radius-full);font-size:10px;font-weight:600}
+.hospital-card .hc-meta{display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--text-secondary)}
+.insurance-card{background:linear-gradient(135deg,#00B894,#00CEC9);border-radius:var(--radius);padding:20px;margin:0 20px 12px;color:#fff;position:relative;overflow:hidden}
+.insurance-card::after{content:'🛡️';position:absolute;right:16px;bottom:-5px;font-size:50px;opacity:.2}
+.insurance-card h3{font-size:18px;font-weight:700}.insurance-card p{font-size:12px;opacity:.85;margin-top:4px}
+.insurance-card .ic-btn{display:inline-block;margin-top:12px;padding:8px 20px;background:rgba(255,255,255,.25);border-radius:var(--radius-full);font-size:13px;font-weight:600;cursor:pointer}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-100px);background:rgba(45,52,54,.9);color:#fff;padding:12px 24px;border-radius:var(--radius-full);font-size:14px;font-weight:500;z-index:999;transition:transform .4s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:4px;right:8px}
+.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 20px;margin-bottom:16px}
+.service-item{background:var(--card);border-radius:var(--radius-sm);padding:16px 10px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s}
+.service-item:active{transform:scale(.95)}.service-item .si-icon{font-size:28px;margin-bottom:6px}.service-item .si-label{font-size:12px;font-weight:600;color:var(--text-secondary)}.service-item .si-tag{font-size:9px;color:var(--primary);margin-top:3px}
+.float-up{animation:floatUp .6s ease-out}
+@keyframes floatUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ===== API Key Settings ===== */
+.api-key-banner{margin:0 20px 12px;padding:12px 16px;border-radius:var(--radius-sm);display:flex;align-items:center;gap:10px;cursor:pointer;transition:transform .2s}
+.api-key-banner:active{transform:scale(.98)}
+.api-key-banner.connected{background:var(--green-light);border:1px solid rgba(0,184,148,.2)}
+.api-key-banner.disconnected{background:var(--yellow-light);border:1px solid rgba(253,203,110,.3)}
+.api-key-banner .akb-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.api-key-banner .akb-info{flex:1}.api-key-banner .akb-title{font-size:13px;font-weight:700}.api-key-banner .akb-desc{font-size:11px;margin-top:1px}
+.api-key-banner.connected .akb-title{color:var(--green)}.api-key-banner.disconnected .akb-title{color:#E17055}
+
+/* ===== Scan Upload Area ===== */
+.scan-upload-area{margin:0 20px 20px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.scan-upload-preview{width:100%;min-height:200px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
+.scan-upload-preview img{width:100%;height:200px;object-fit:cover;display:block}
+.scan-upload-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 20px;color:var(--text-muted)}
+.scan-upload-placeholder i{font-size:48px;color:var(--primary-light)}
+.scan-upload-placeholder span{font-size:14px;font-weight:500}
+.scan-upload-placeholder .sub{font-size:12px;color:var(--text-muted)}
+.scan-upload-actions{padding:14px 16px;display:flex;gap:10px}
+.scan-upload-actions button{flex:1;padding:12px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .2s}
+.scan-upload-actions button:active{transform:scale(.97)}
+.scan-upload-actions .btn-camera{background:linear-gradient(135deg,var(--primary),#FF8E8E);color:#fff;box-shadow:0 4px 12px rgba(255,107,107,.3)}
+.scan-upload-actions .btn-album{background:var(--bg);color:var(--text-secondary);border:2px solid var(--border)!important}
+
+/* Scan analyzing state */
+.scan-analyzing{text-align:center;padding:30px 20px}
+.scan-analyzing .sa-spinner{width:60px;height:60px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scan-analyzing .sa-text{font-size:15px;font-weight:600;color:var(--text)}
+.scan-analyzing .sa-sub{font-size:12px;color:var(--text-muted);margin-top:4px}
+
+/* Stream result */
+.scan-stream-result{padding:0 20px 20px}
+.ssr-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ssr-header .ssr-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.ssr-body{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);font-size:13px;line-height:1.8;color:var(--text-secondary);white-space:pre-wrap;word-break:break-word}
+.ssr-body strong{color:var(--text)}
+.ssr-body em{color:var(--primary);font-style:normal;font-weight:600}
+.ssr-actions{display:flex;gap:10px;margin-top:14px}
+.ssr-actions button{flex:1;padding:12px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:transform .2s}
+.ssr-actions button:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div class="app-container" id="app">
+  <div class="toast" id="toast"></div>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <div class="page active" id="page-home">
+    <div class="header">
+      <div class="header-title">🐾 爪印宠友圈</div>
+      <div style="display:flex;gap:8px;">
+        <div class="header-icon" onclick="showToast('🔔 暂无新消息')"><i class="fas fa-bell"></i><div class="notif-dot"></div></div>
+      </div>
+    </div>
+    <div class="pet-selector">
+      <div class="pet-avatar active" onclick="selectPet(this,'团子')"><div class="avatar">🐱</div><div class="name">团子</div></div>
+      <div class="pet-avatar" onclick="selectPet(this,'旺财')"><div class="avatar">🐶</div><div class="name">旺财</div></div>
+      <div class="pet-avatar" onclick="selectPet(this,'小橘')"><div class="avatar">🐱</div><div class="name">小橘</div></div>
+      <div class="pet-avatar pet-add" onclick="showToast('➕ 添加新宠物')"><div class="avatar"><i class="fas fa-plus" style="font-size:20px;color:var(--text-muted)"></i></div><div class="name">添加</div></div>
+    </div>
+    <div class="alert-banner" onclick="openAIChat()">
+      <div class="alert-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <div class="alert-text"><div class="alert-title">⚠️ 团子已连续2天未排便</div><div class="alert-desc">AI建议：可能存在便秘风险，建议进行在线问诊</div></div>
+      <i class="fas fa-chevron-right" style="color:#E65100;font-size:14px"></i>
+    </div>
+    <div class="health-score-card" onclick="switchTab(1)">
+      <div class="score-ring">
+        <svg width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#F0F0F5" stroke-width="8"/><circle cx="50" cy="50" r="42" fill="none" stroke="url(#scoreGrad)" stroke-width="8" stroke-dasharray="264" stroke-dashoffset="40" stroke-linecap="round"/><defs><linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#FF6B6B"/><stop offset="100%" style="stop-color:#4ECDC4"/></linearGradient></defs></svg>
+        <div class="score-text"><div class="score-number">85</div><div class="score-label">健康分</div></div>
+      </div>
+      <div class="score-details">
+        <h3>团子的健康状况</h3>
+        <div class="score-item"><div class="score-dot" style="background:var(--green)"></div>疫苗：已完成 ✅</div>
+        <div class="score-item"><div class="score-dot" style="background:var(--yellow)"></div>驱虫：即将到期 ⚠️</div>
+        <div class="score-item"><div class="score-dot" style="background:var(--red)"></div>排便：2天未记录 🔴</div>
+        <div class="score-item"><div class="score-dot" style="background:var(--green)"></div>体重：4.2kg 正常 ✅</div>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <div class="quick-action" onclick="openRecordModal('feed')"><div class="icon-wrap" style="background:#FFE0E0"><span>🍖</span></div><div class="label">喂食</div></div>
+      <div class="quick-action" onclick="openRecordModal('poop')"><div class="icon-wrap" style="background:#E0F7F5"><span>💩</span></div><div class="label">排便</div></div>
+      <div class="quick-action" onclick="openRecordModal('vomit')"><div class="icon-wrap" style="background:#FFF9E6"><span>🤮</span></div><div class="label">呕吐</div></div>
+      <div class="quick-action" onclick="openRecordModal('weight')"><div class="icon-wrap" style="background:#EBF5FF"><span>⚖️</span></div><div class="label">体重</div></div>
+    </div>
+    <div class="section-title">今日记录<span class="more" onclick="switchTab(1)">查看全部 ›</span></div>
+    <div class="daily-grid">
+      <div class="daily-item"><div class="di-icon" style="background:#FFE0E0">🍖</div><div class="di-info"><div class="di-label">进食</div><div class="di-value">2次</div></div></div>
+      <div class="daily-item"><div class="di-icon" style="background:#E0F7F5">💩</div><div class="di-info"><div class="di-label">排便</div><div class="di-value" style="color:var(--red)">0次</div></div></div>
+      <div class="daily-item"><div class="di-icon" style="background:#FFF9E6">💧</div><div class="di-info"><div class="di-label">饮水</div><div class="di-value">正常</div></div></div>
+      <div class="daily-item"><div class="di-icon" style="background:#F0EEFF">😴</div><div class="di-info"><div class="di-label">精神</div><div class="di-value">活跃</div></div></div>
+    </div>
+    <div class="section-title">AI 智能推荐<span class="more">基于团子的健康数据 ›</span></div>
+    <div style="padding:0 20px;margin-bottom:20px">
+      <div style="background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;cursor:pointer" onclick="switchTab(3)">
+        <div style="width:52px;height:52px;border-radius:14px;background:#FFE0E0;display:flex;align-items:center;justify-content:center;font-size:24px">👁️</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:700">检测到泪痕较重</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px">推荐低敏无谷粮，减少泪痕产生</div></div>
+        <i class="fas fa-chevron-right" style="color:var(--text-muted);font-size:12px"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEALTH PAGE ==================== -->
+  <div class="page" id="page-health">
+    <div class="header"><div style="font-size:20px;font-weight:900">健康档案</div><div class="header-icon" onclick="showToast('📷 打开相机扫描疫苗本')"><i class="fas fa-camera"></i></div></div>
+    <div class="health-tabs">
+      <div class="health-tab active" onclick="switchHealthTab(this,'vaccine')">疫苗</div>
+      <div class="health-tab" onclick="switchHealthTab(this,'deworm')">驱虫</div>
+      <div class="health-tab" onclick="switchHealthTab(this,'weight')">体重</div>
+      <div class="health-tab" onclick="switchHealthTab(this,'allergy')">过敏</div>
+    </div>
+    <div class="timeline" id="health-content">
+      <div class="timeline-item"><div class="timeline-dot" style="background:var(--green-light);color:var(--green)"><i class="fas fa-check"></i></div><div class="timeline-content"><div class="tc-title">猫三联疫苗（第三针）</div><div class="tc-date">2024-12-15</div><div class="tc-desc">已完成接种，下次加强：2025-12-15</div><span class="badge badge-green">已完成</span></div></div>
+      <div class="timeline-item"><div class="timeline-dot" style="background:var(--green-light);color:var(--green)"><i class="fas fa-check"></i></div><div class="timeline-content"><div class="tc-title">猫三联疫苗（第二针）</div><div class="tc-date">2024-11-15</div><div class="tc-desc">已完成接种，无不良反应</div><span class="badge badge-green">已完成</span></div></div>
+      <div class="timeline-item"><div class="timeline-dot" style="background:var(--green-light);color:var(--green)"><i class="fas fa-check"></i></div><div class="timeline-content"><div class="tc-title">狂犬疫苗</div><div class="tc-date">2024-11-15</div><div class="tc-desc">已完成接种，有效期1年</div><span class="badge badge-green">已完成</span></div></div>
+      <div class="timeline-item"><div class="timeline-dot" style="background:var(--yellow-light);color:#E17055"><i class="fas fa-clock"></i></div><div class="timeline-content"><div class="tc-title">体内外驱虫</div><div class="tc-date">2025-03-15 到期</div><div class="tc-desc">上次驱虫：2024-12-15，即将到期！</div><span class="badge badge-yellow">即将到期</span></div></div>
+      <div class="timeline-item"><div class="timeline-dot" style="background:var(--green-light);color:var(--green)"><i class="fas fa-check"></i></div><div class="timeline-content"><div class="tc-title">猫三联疫苗（第一针）</div><div class="tc-date">2024-10-15</div><div class="tc-desc">首次接种，轻微嗜睡属正常反应</div><span class="badge badge-green">已完成</span></div></div>
+    </div>
+    <div id="weight-section" style="display:none">
+      <div class="weight-chart"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:14px;font-weight:700">体重趋势</span><span class="badge badge-green">正常范围</span></div><canvas id="weightCanvas"></canvas><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--text-muted)"><span>当前：4.2kg</span><span>目标：4.0-4.5kg</span></div></div>
+      <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:8px">📊 体重分析</div><div style="font-size:12px;color:var(--text-secondary);line-height:1.6">团子当前体重 4.2kg，处于正常范围内。近3个月体重波动在 0.3kg 以内，整体趋势平稳。</div></div>
+    </div>
+    <div class="section-title" style="margin-top:12px">智能识别<span class="more">拍照自动录入 ›</span></div>
+    <div style="padding:0 20px 20px"><div style="display:flex;gap:10px">
+      <div style="flex:1;background:var(--card);border-radius:var(--radius-sm);padding:16px;text-align:center;box-shadow:var(--shadow);cursor:pointer;border:2px dashed var(--border)" onclick="showToast('📷 打开相机扫描疫苗本')"><div style="font-size:28px;margin-bottom:6px">📋</div><div style="font-size:12px;font-weight:600">疫苗本识别</div><div style="font-size:10px;color:var(--text-muted);margin-top:2px">拍照自动录入</div></div>
+      <div style="flex:1;background:var(--card);border-radius:var(--radius-sm);padding:16px;text-align:center;box-shadow:var(--shadow);cursor:pointer;border:2px dashed var(--border)" onclick="showToast('📷 打开相机扫描化验单')"><div style="font-size:28px;margin-bottom:6px">🧪</div><div style="font-size:12px;font-weight:600">化验单识别</div><div style="font-size:10px;color:var(--text-muted);margin-top:2px">OCR结构化</div></div>
+    </div></div>
+  </div>
+
+  <!-- ==================== AI PAGE ==================== -->
+  <div class="page" id="page-ai">
+    <div class="header"><div style="font-size:20px;font-weight:900">AI 宠医</div><div class="header-icon" onclick="openApiKeyModal()"><i class="fas fa-key"></i></div></div>
+
+    <!-- API Key Status Banner -->
+    <div id="apiKeyBanner" class="api-key-banner disconnected" onclick="openApiKeyModal()">
+      <div class="akb-icon" style="background:rgba(253,203,110,.2)">🔑</div>
+      <div class="akb-info">
+        <div class="akb-title">未连接百炼大模型</div>
+        <div class="akb-desc">点击输入 API Key 启用 AI 真实识别</div>
+      </div>
+      <i class="fas fa-chevron-right" style="color:var(--text-muted);font-size:12px"></i>
+    </div>
+
+    <div class="scan-hero">
+      <div class="scan-circle"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="scan-icon">🔬</div></div>
+      <h2>AI 视觉扫描</h2>
+      <p>拍摄宠物照片，AI智能分析健康状况</p>
+    </div>
+
+    <!-- Scan Type Selection -->
+    <div class="scan-options">
+      <div class="scan-option" onclick="selectScanType('skin',this)"><div class="so-icon" style="background:#FFE0E0">🐾</div><div class="so-title">皮肤扫描</div><div class="so-desc">猫癣·皮炎·脱毛</div><div class="so-tag" style="background:var(--green-light);color:var(--green)">AI识别</div></div>
+      <div class="scan-option" onclick="selectScanType('eye',this)"><div class="so-icon" style="background:#EBF5FF">👁️</div><div class="so-title">眼睛扫描</div><div class="so-desc">泪痕·红肿·白内障</div><div class="so-tag" style="background:var(--green-light);color:var(--green)">AI识别</div></div>
+      <div class="scan-option" onclick="selectScanType('gum',this)"><div class="so-icon" style="background:#FFE0E0">🦷</div><div class="so-title">牙龈扫描</div><div class="so-desc">贫血·口炎·牙结石</div><div class="so-tag" style="background:var(--green-light);color:var(--green)">AI识别</div></div>
+      <div class="scan-option" onclick="selectScanType('poop',this)"><div class="so-icon" style="background:#E0F7F5">💩</div><div class="so-title">便便扫描</div><div class="so-desc">消化·寄生虫·血便</div><div class="so-tag" style="background:var(--green-light);color:var(--green)">AI识别</div></div>
+    </div>
+
+    <!-- Scan Upload Area (shown after selecting scan type) -->
+    <div id="scanUploadArea" style="display:none">
+      <div class="section-title" id="scanUploadTitle">上传皮肤照片</div>
+      <div class="scan-upload-area">
+        <div class="scan-upload-preview" id="scanPreview" onclick="triggerScanUpload()">
+          <div class="scan-upload-placeholder" id="scanPlaceholder">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <span>点击上传宠物照片</span>
+            <div class="sub">支持拍照或从相册选择</div>
+          </div>
+        </div>
+        <div class="scan-upload-actions">
+          <button class="btn-camera" onclick="triggerScanCamera()"><i class="fas fa-camera"></i> 拍照</button>
+          <button class="btn-album" onclick="triggerScanUpload()"><i class="fas fa-images"></i> 相册</button>
+        </div>
+      </div>
+      <div style="padding:0 20px">
+        <button class="btn-primary" id="scanSubmitBtn" onclick="submitAIScan()" disabled style="opacity:0.5"><i class="fas fa-brain"></i> 开始 AI 分析</button>
+      </div>
+    </div>
+
+    <!-- Scan Analyzing State -->
+    <div id="scanAnalyzing" style="display:none" class="scan-analyzing">
+      <div class="sa-spinner"></div>
+      <div class="sa-text">🧠 AI 正在分析中...</div>
+      <div class="sa-sub">阿里云百炼大模型正在识别</div>
+      <div id="scanStreamPreview" style="margin-top:16px;text-align:left;background:var(--card);border-radius:var(--radius);padding:16px;font-size:12px;line-height:1.8;color:var(--text-secondary);max-height:300px;overflow-y:auto;white-space:pre-wrap"></div>
+    </div>
+
+    <!-- Scan Stream Result -->
+    <div id="scanStreamResult" style="display:none" class="scan-stream-result">
+      <div class="ssr-header">
+        <div class="ssr-icon" style="background:var(--primary-light)">🔬</div>
+        <div><div style="font-size:16px;font-weight:700">AI 分析完成</div><div style="font-size:11px;color:var(--text-muted)">由阿里云百炼大模型提供</div></div>
+      </div>
+      <div class="ssr-body" id="ssrContent"></div>
+      <div class="ssr-actions">
+        <button style="background:linear-gradient(135deg,var(--primary),#FF8E8E);color:#fff;box-shadow:0 4px 12px rgba(255,107,107,.3)" onclick="openAIChat()"><i class="fas fa-comment-medical"></i> 在线问诊</button>
+        <button style="background:var(--bg);color:var(--text-secondary)" onclick="resetScan()"><i class="fas fa-redo"></i> 重新扫描</button>
+      </div>
+    </div>
+
+    <div id="aiPageRest">
+      <div class="ai-consult-card" onclick="openAIChat()"><div class="acc-icon">🤖</div><div class="acc-info"><div class="acc-title">在线兽医极速问诊</div><div class="acc-desc">AI预问诊 + 真人兽医复核，最快3分钟回复</div></div><div class="acc-btn">立即问诊</div></div>
+      <div class="section-title">更多服务</div>
+      <div class="service-grid">
+        <div class="service-item" onclick="openHospitalPage()"><div class="si-icon">🏥</div><div class="si-label">医院挂号</div><div class="si-tag">实时比价</div></div>
+        <div class="service-item" onclick="showToast('🛡️ 宠物医保生成中...')"><div class="si-icon">🛡️</div><div class="si-label">宠物医保</div><div class="si-tag">AI精算</div></div>
+        <div class="service-item" onclick="showToast('🧬 基因保存咨询服务')"><div class="si-icon">🧬</div><div class="si-label">基因保存</div><div class="si-tag">高端服务</div></div>
+      </div>
+      <div class="section-title">健康报告</div>
+      <div style="padding:0 20px 20px">
+        <div style="background:linear-gradient(135deg,#6C5CE7,#A29BFE);border-radius:var(--radius);padding:20px;color:#fff;cursor:pointer" onclick="showToast('📊 正在生成健康报告...')">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px">📋</div><div><div style="font-size:16px;font-weight:700">一键生成健康报告</div><div style="font-size:11px;opacity:.85">可用于保险投保、医院就诊</div></div></div>
+          <div style="display:flex;gap:8px"><span style="padding:4px 10px;background:rgba(255,255,255,.2);border-radius:var(--radius-full);font-size:11px">保险核保</span><span style="padding:4px 10px;background:rgba(255,255,255,.2);border-radius:var(--radius-full);font-size:11px">就诊参考</span><span style="padding:4px 10px;background:rgba(255,255,255,.2);border-radius:var(--radius-full);font-size:11px">健康存档</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHOP PAGE ==================== -->
+  <div class="page" id="page-shop">
+    <div class="header"><div style="font-size:20px;font-weight:900">宠友商城</div><div class="header-icon" onclick="showToast('🛒 购物车为空')"><i class="fas fa-shopping-cart"></i></div></div>
+    <div class="shop-banner"><h3>🐾 AI 为团子甄选</h3><p>根据健康档案，智能推荐最适合的商品</p></div>
+    <div class="shop-cats">
+      <div class="shop-cat active" onclick="selectShopCat(this)">AI推荐</div>
+      <div class="shop-cat" onclick="selectShopCat(this)">主粮</div><div class="shop-cat" onclick="selectShopCat(this)">零食</div><div class="shop-cat" onclick="selectShopCat(this)">驱虫药</div><div class="shop-cat" onclick="selectShopCat(this)">营养品</div><div class="shop-cat" onclick="selectShopCat(this)">日用品</div>
+    </div>
+    <div class="product-grid">
+      <div class="product-card" onclick="showToast('🛒 已加入购物车')"><div class="pc-img" style="background:linear-gradient(135deg,#FFE0E0,#FFD0D0)">🌾</div><div class="pc-info"><div class="pc-name">低敏无谷猫粮 2kg</div><div class="pc-tag">🔥 AI推荐：减少泪痕</div><div class="pc-price">¥168 <span class="unit">/袋</span> <span class="pc-original">¥218</span></div></div></div>
+      <div class="product-card" onclick="showToast('🛒 已加入购物车')"><div class="pc-img" style="background:linear-gradient(135deg,#E0F7F5,#C8F0EC)">💊</div><div class="pc-info"><div class="pc-name">体内驱虫药 3片装</div><div class="pc-tag">⏰ 驱虫即将到期</div><div class="pc-price">¥89 <span class="unit">/盒</span></div></div></div>
+      <div class="product-card" onclick="showToast('🛒 已加入购物车')"><div class="pc-img" style="background:linear-gradient(135deg,#EBF5FF,#D6ECFF)">👁️</div><div class="pc-info"><div class="pc-name">宠物泪痕清洁液</div><div class="pc-tag">👁️ 针对泪痕问题</div><div class="pc-price">¥45 <span class="unit">/瓶</span> <span class="pc-original">¥68</span></div></div></div>
+      <div class="product-card" onclick="showToast('🛒 已加入购物车')"><div class="pc-img" style="background:linear-gradient(135deg,#FFF9E6,#FFE8A0)">🦠</div><div class="pc-info"><div class="pc-name">肠胃益生菌 30包</div><div class="pc-tag">💩 改善排便问题</div><div class="pc-price">¥128 <span class="unit">/盒</span></div></div></div>
+      <div class="product-card" onclick="showToast('🛒 已加入购物车')"><div class="pc-img" style="background:linear-gradient(135deg,#E0FFF5,#B8F0D8)">🌱</div><div class="pc-info"><div class="pc-name">有机猫草种植套装</div><div class="pc-tag">🌿 助消化排毛球</div><div class="pc-price">¥25 <span class="unit">/套</span></div></div></div>
+      <div class="product-card" onclick="showToast('🛒 已加入购物车')"><div class="pc-img" style="background:linear-gradient(135deg,#F0EEFF,#DDD6FE)">🐟</div><div class="pc-info"><div class="pc-name">深海鱼油 美毛护肤</div><div class="pc-tag">✨ 改善皮肤健康</div><div class="pc-price">¥98 <span class="unit">/瓶</span> <span class="pc-original">¥138</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE PAGE ==================== -->
+  <div class="page" id="page-profile">
+    <div class="header"><div style="font-size:20px;font-weight:900">我的</div><div class="header-icon" onclick="showToast('⚙️ 设置')"><i class="fas fa-cog"></i></div></div>
+    <div class="profile-header"><div class="ph-avatar">👤</div><div class="ph-name">宠物爱好者</div><div class="ph-desc">3只宠物 · 已使用 128 天</div></div>
+    <div class="vip-card" onclick="showToast('👑 开通会员享无限AI扫描')"><div class="vc-icon">👑</div><div class="vc-info"><div class="vc-title">开通爪印会员</div><div class="vc-desc">无限AI扫描 · 专属兽医 · 会员折扣</div></div><i class="fas fa-chevron-right" style="color:rgba(255,255,255,.5)"></i></div>
+    <div class="insurance-card" onclick="showToast('🛡️ 正在生成保险方案...')"><h3>🛡️ 宠物医保 AI 精算</h3><p>基于团子完整健康档案，智能核保</p><div class="ic-btn">一键获取方案</div></div>
+    <div class="menu-list">
+      <div class="menu-item" onclick="openApiKeyModal()"><div class="mi-icon" style="background:#F0EEFF;color:#6C5CE7">🔑</div><div class="mi-label">百炼 API Key</div><span class="badge badge-purple mi-badge" id="profileKeyBadge">未设置</span><i class="fas fa-chevron-right mi-arrow"></i></div>
+      <div class="menu-item" onclick="switchTab(1)"><div class="mi-icon" style="background:#FFE0E0;color:var(--primary)">📋</div><div class="mi-label">健康档案</div><span class="badge badge-red mi-badge">3条待办</span><i class="fas fa-chevron-right mi-arrow"></i></div>
+      <div class="menu-item" onclick="openAIChat()"><div class="mi-icon" style="background:#E0F7F5;color:var(--secondary)">🤖</div><div class="mi-label">问诊记录</div><span class="badge badge-blue mi-badge">2次</span><i class="fas fa-chevron-right mi-arrow"></i></div>
+      <div class="menu-item" onclick="showToast('📦 订单管理')"><div class="mi-icon" style="background:#FFF9E6;color:#E17055">📦</div><div class="mi-label">我的订单</div><i class="fas fa-chevron-right mi-arrow"></i></div>
+    </div>
+    <div class="menu-list">
+      <div class="menu-item" onclick="openHospitalPage()"><div class="mi-icon" style="background:#EBF5FF;color:#0984E3">🏥</div><div class="mi-label">附近医院</div><i class="fas fa-chevron-right mi-arrow"></i></div>
+      <div class="menu-item" onclick="showToast('🧬 基因保存服务')"><div class="mi-icon" style="background:#F0EEFF;color:#6C5CE7">🧬</div><div class="mi-label">基因保存 / 克隆</div><span class="badge badge-purple mi-badge">高端</span><i class="fas fa-chevron-right mi-arrow"></i></div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+
+  <!-- ==================== BOTTOM NAV ==================== -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab(0)"><i class="fas fa-home"></i><span>首页</span></div>
+    <div class="nav-item" onclick="switchTab(1)"><i class="fas fa-heart-pulse"></i><span>健康</span></div>
+    <div class="nav-item center-btn" onclick="switchTab(2)"><i class="fas fa-stethoscope"></i></div>
+    <div class="nav-item" onclick="switchTab(3)"><i class="fas fa-store"></i><span>商城</span></div>
+    <div class="nav-item" onclick="switchTab(4)"><i class="fas fa-user"></i><span>我的</span></div>
+  </div>
+
+  <!-- ==================== RECORD MODAL ==================== -->
+  <div class="record-modal" id="recordModal">
+    <div class="record-form">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:20px" id="recordTitle">记录喂食</h3>
+      <div class="form-group"><label>时间</label><input type="datetime-local" id="recordTime"></div>
+      <div class="form-group" id="recordField1"><label id="field1Label">食物类型</label><select id="field1Select"><option>干粮</option><option>湿粮</option><option>零食</option><option>自制饭</option></select></div>
+      <div class="form-group" id="recordField2"><label id="field2Label">食量</label><select id="field2Select"><option>少量</option><option>正常</option><option>较多</option><option>未进食</option></select></div>
+      <div class="form-group"><label>备注</label><textarea rows="2" placeholder="添加备注信息..." id="recordNote"></textarea></div>
+      <button class="btn-primary" onclick="saveRecord()">保存记录</button>
+      <button class="btn-secondary" onclick="closeRecordModal()">取消</button>
+    </div>
+  </div>
+
+  <!-- ==================== API KEY MODAL ==================== -->
+  <div class="modal-overlay" id="apiKeyModal">
+    <div class="modal-content">
+      <div class="modal-handle"></div>
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:48px;margin-bottom:8px">🔑</div>
+        <h3 style="font-size:18px;font-weight:700">阿里云百炼 API Key</h3>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:4px">连接百炼大模型，启用真实AI视觉识别</p>
+      </div>
+      <div class="form-group">
+        <label>API Key (DashScope)</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" style="font-family:monospace">
+      </div>
+      <div style="background:var(--blue-light);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:12px;color:#0984E3;line-height:1.6">
+        💡 <b>如何获取：</b><br>
+        1. 访问 <a href="https://bailian.console.aliyun.com" target="_blank" style="color:#0984E3;text-decoration:underline">阿里云百炼控制台</a><br>
+        2. 开通服务 → 创建 API Key<br>
+        3. 粘贴到上方输入框，点击验证<br>
+        <br>
+        ⚠️ Key 仅保存在本地浏览器，不会上传至任何服务器
+      </div>
+      <button class="btn-primary" id="apiKeyVerifyBtn" onclick="verifyAndSaveApiKey()"><i class="fas fa-check-circle"></i> 验证并保存</button>
+      <button class="btn-secondary" onclick="closeApiKeyModal()">取消</button>
+      <div id="apiKeyStatus" style="text-align:center;margin-top:12px;font-size:12px;color:var(--text-muted)"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SCAN RESULT MODAL (for demo fallback) ==================== -->
+  <div class="modal-overlay" id="scanModal">
+    <div class="modal-content">
+      <div class="modal-handle"></div>
+      <div id="scanResult"></div>
+    </div>
+  </div>
+
+  <!-- ==================== HOSPITAL MODAL ==================== -->
+  <div class="modal-overlay" id="hospitalModal">
+    <div class="modal-content" style="max-height:90vh">
+      <div class="modal-handle"></div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">附近宠物医院</h3>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">根据AI判断紧急程度为您推荐</p>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <div style="flex:1;padding:10px;border-radius:var(--radius-sm);background:var(--green-light);text-align:center;cursor:pointer" onclick="filterHospital('green')"><div style="font-size:20px">🟢</div><div style="font-size:11px;font-weight:600;color:var(--green)">观察</div></div>
+        <div style="flex:1;padding:10px;border-radius:var(--radius-sm);background:var(--yellow-light);text-align:center;cursor:pointer" onclick="filterHospital('yellow')"><div style="font-size:20px">🟡</div><div style="font-size:11px;font-weight:600;color:#E17055">预约</div></div>
+        <div style="flex:1;padding:10px;border-radius:var(--radius-sm);background:var(--red-light);text-align:center;cursor:pointer" onclick="filterHospital('red')"><div style="font-size:20px">🔴</div><div style="font-size:11px;font-weight:600;color:var(--red)">急诊</div></div>
+      </div>
+      <div id="hospitalList">
+        <div class="hospital-card" style="margin:0 0 10px"><div class="hc-img" style="background:#FFE0E0">🏥</div><div class="hc-info"><div class="hc-name">瑞鹏宠物医院（朝阳店）</div><div class="hc-addr">距您 1.2km · 8分钟</div><div class="hc-tags"><span class="hc-tag" style="background:var(--red-light);color:var(--red)">24h急诊</span><span class="hc-tag" style="background:var(--green-light);color:var(--green)">可挂号</span></div><div class="hc-meta"><span>⭐ 4.8分</span><span>💰 门诊¥80起</span></div></div></div>
+        <div class="hospital-card" style="margin:0 0 10px"><div class="hc-img" style="background:#E0F7F5">🏥</div><div class="hc-info"><div class="hc-name">芭比堂动物医院</div><div class="hc-addr">距您 2.5km · 15分钟</div><div class="hc-tags"><span class="hc-tag" style="background:var(--yellow-light);color:#E17055">营业至22:00</span><span class="hc-tag" style="background:var(--green-light);color:var(--green)">可挂号</span></div><div class="hc-meta"><span>⭐ 4.6分</span><span>💰 门诊¥60起</span></div></div></div>
+        <div class="hospital-card" style="margin:0 0 10px"><div class="hc-img" style="background:#EBF5FF">🏥</div><div class="hc-info"><div class="hc-name">美联众合动物医院</div><div class="hc-addr">距您 3.8km · 22分钟</div><div class="hc-tags"><span class="hc-tag" style="background:var(--red-light);color:var(--red)">24h急诊</span><span class="hc-tag" style="background:var(--yellow-light);color:#E17055">排队中</span></div><div class="hc-meta"><span>⭐ 4.9分</span><span>💰 门诊¥120起</span></div></div></div>
+      </div>
+      <button class="btn-secondary" onclick="closeHospitalModal()" style="margin-top:10px">关闭</button>
+    </div>
+  </div>
+
+  <!-- ==================== AI CHAT ==================== -->
+  <div class="ai-chat" id="aiChat">
+    <div class="chat-inner">
+      <div class="chat-header">
+        <button class="back-btn" onclick="closeAIChat()"><i class="fas fa-arrow-left"></i></button>
+        <div class="ch-info"><div class="ch-name">AI 宠医助手</div><div class="ch-status">● 在线 · 平均3分钟回复</div></div>
+        <span class="badge badge-green" style="font-size:10px">AI问诊</span>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai"><div class="msg-avatar">🤖</div><div class="msg-bubble">您好！我是爪印AI宠医助手 🐾<br><br>我已经注意到团子的健康异常：<br>⚠️ <b>连续2天未排便</b><br><br>为了更好地帮您判断，请告诉我：<br>1. 团子最近饮食有变化吗？<br>2. 有没有呕吐的情况？<br>3. 精神状态如何？</div></div>
+      </div>
+      <div class="chat-input">
+        <input type="text" placeholder="描述团子的症状..." id="chatInput" onkeypress="if(event.key==='Enter')sendChatMsg()">
+        <button class="send-btn" onclick="sendChatMsg()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="scanFileInput" accept="image/*" style="display:none" onchange="handleScanFile(this)">
+  <input type="file" id="scanCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleScanFile(this)">
+</div>
+
+<script>
+// ===================== GLOBAL STATE =====================
+let currentScanType = '';
+let scanImageBase64 = '';
+let scanImageMime = '';
+let apiKey = localStorage.getItem('bailian_api_key') || '';
+
+// ===================== TAB SWITCHING =====================
+const pages = ['page-home','page-health','page-ai','page-shop','page-profile'];
+const navItems = document.querySelectorAll('.nav-item');
+
+function switchTab(idx) {
+  pages.forEach((p,i) => { document.getElementById(p).classList.toggle('active', i===idx); });
+  navItems.forEach((n,i) => { n.classList.toggle('active', i===idx); });
+  if (idx===1) setTimeout(drawWeightChart, 300);
+}
+
+// ===================== PET SELECTOR =====================
+function selectPet(el, name) {
+  document.querySelectorAll('.pet-avatar').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  showToast(`已切换到 ${name}`);
+}
+
+// ===================== TOAST =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===================== RECORD MODAL =====================
+let currentRecordType = '';
+function openRecordModal(type) {
+  currentRecordType = type;
+  const modal = document.getElementById('recordModal');
+  const title = document.getElementById('recordTitle');
+  const f1l = document.getElementById('field1Label');
+  const f1s = document.getElementById('field1Select');
+  const f2l = document.getElementById('field2Label');
+  const f2s = document.getElementById('field2Select');
+  document.getElementById('recordTime').value = new Date().toISOString().slice(0,16);
+  const wi = document.getElementById('weightInput'); if(wi) wi.remove();
+  document.getElementById('field1Select').style.display = '';
+  if(type==='feed'){title.textContent='🍖 记录喂食';f1l.textContent='食物类型';f1s.innerHTML='<option>干粮</option><option>湿粮</option><option>零食</option><option>自制饭</option>';f2l.textContent='食量';f2s.innerHTML='<option>少量</option><option>正常</option><option>较多</option><option>未进食</option>';}
+  else if(type==='poop'){title.textContent='💩 记录排便';f1l.textContent='排便状态';f1s.innerHTML='<option>正常成型</option><option>偏软</option><option>稀便</option><option>水样便</option><option>血便</option>';f2l.textContent='排便次数';f2s.innerHTML='<option>1次</option><option>2次</option><option>3次及以上</option>';}
+  else if(type==='vomit'){title.textContent='🤮 记录呕吐';f1l.textContent='呕吐物';f1s.innerHTML='<option>未消化食物</option><option>黄色液体</option><option>白色泡沫</option><option>带血</option>';f2l.textContent='呕吐频率';f2s.innerHTML='<option>单次</option><option>2-3次</option><option>频繁呕吐</option>';}
+  else if(type==='weight'){title.textContent='⚖️ 记录体重';f1l.textContent='体重(kg)';f1s.style.display='none';const inp=document.createElement('input');inp.type='number';inp.step='0.1';inp.placeholder='请输入体重';inp.id='weightInput';inp.style.cssText='width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:inherit;outline:none;background:var(--bg)';f1s.parentNode.insertBefore(inp,f1s);f2l.textContent='体态评估';f2s.innerHTML='<option>偏瘦</option><option>正常</option><option>偏胖</option><option>肥胖</option>';}
+  modal.classList.add('show');
+}
+function closeRecordModal(){document.getElementById('recordModal').classList.remove('show');const wi=document.getElementById('weightInput');if(wi)wi.remove();document.getElementById('field1Select').style.display='';}
+function saveRecord(){closeRecordModal();const n={feed:'喂食',poop:'排便',vomit:'呕吐',weight:'体重'};showToast(`✅ ${n[currentRecordType]}记录已保存`);}
+
+// ===================== HEALTH TABS =====================
+function switchHealthTab(el, tab) {
+  document.querySelectorAll('.health-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const tl = document.getElementById('health-content'), ws = document.getElementById('weight-section');
+  if(tab==='weight'){tl.style.display='none';ws.style.display='block';setTimeout(drawWeightChart,100);}
+  else{tl.style.display='block';ws.style.display='none';
+    if(tab==='vaccine'){tl.innerHTML=`<div class="timeline-item"><div class="timeline-dot" style="background:var(--green-light);color:var(--green)"><i class="fas fa-check"></i></div><div class="timeline-content"><div class="tc-title">猫三联疫苗（第三针）</div><div class="tc-date">2024-12-15</div><div class="tc-desc">已完成接种，下次加强：2025-12-15</div><span class="badge badge-green">已完成</span></div></div><div class="timeline-item"><div class="timeline-dot" style="background:var(--green-light);color:var(--green)"><i class="fas fa-check"></i></div><div class="timeline-content"><div class="tc-title">猫三联疫苗（第二针）</div><div class="tc-date">2024-11-15</div><div class="tc-desc">已完成接种</div><span class="badge badge-green">已完成</span></div></div><div class="timeline-item"><div class="timeline-dot" style="background:var(--green-light);color:var(--green)"><i class="fas fa-check"></i></div><div class="timeline-content"><div class="tc-title">狂犬疫苗</div><div class="tc-date">2024-11-15</div><div class="tc-desc">有效期1年</div><span class="badge badge-green">已完成</span></div></div>`;}
+    else if(tab==='deworm'){tl.innerHTML=`<div class="timeline-item"><div class="timeline-dot" style="background:var(--yellow-light);color:#E17055"><i class="fas fa-clock"></i></div><div class="timeline-content"><div class="tc-title">体内外驱虫</div><div class="tc-date">2025-03-15 到期</div><div class="tc-desc">即将到期！</div><span class="badge badge-yellow">即将到期</span></div></div><div class="timeline-item"><div class="timeline-dot" style="background:var(--green-light);color:var(--green)"><i class="fas fa-check"></i></div><div class="timeline-content"><div class="tc-title">体外驱虫（大宠爱）</div><div class="tc-date">2024-12-15</div><span class="badge badge-green">已完成</span></div></div>`;}
+    else if(tab==='allergy'){tl.innerHTML=`<div class="timeline-item"><div class="timeline-dot" style="background:var(--red-light);color:var(--red)"><i class="fas fa-exclamation"></i></div><div class="timeline-content"><div class="tc-title">鸡肉过敏</div><div class="tc-date">确诊于 2024-09-20</div><div class="tc-desc">建议避免含鸡肉成分食品</div><span class="badge badge-red">确认过敏</span></div></div><div class="timeline-item"><div class="timeline-dot" style="background:var(--yellow-light);color:#E17055"><i class="fas fa-question"></i></div><div class="timeline-content"><div class="tc-title">牛肉疑似过敏</div><div class="tc-date">观察中</div><span class="badge badge-yellow">疑似</span></div></div>`;}
+  }
+}
+
+// ===================== WEIGHT CHART =====================
+function drawWeightChart(){
+  const canvas=document.getElementById('weightCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;const rect=canvas.parentElement;const w=rect.clientWidth-32,h=160;
+  canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.scale(dpr,dpr);
+  const data=[3.8,3.9,4.0,3.95,4.1,4.05,4.2],labels=['9月','10月','11月','12月','1月','2月','3月'],minV=3.5,maxV=4.6;
+  const pad={top:20,right:10,bottom:30,left:35},cW=w-pad.left-pad.right,cH=h-pad.top-pad.bottom;
+  ctx.strokeStyle='#F0F0F5';ctx.lineWidth=1;for(let i=0;i<=4;i++){const y=pad.top+(cH/4)*i;ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(w-pad.right,y);ctx.stroke();}
+  ctx.fillStyle='#B2BEC3';ctx.font='10px Noto Sans SC';ctx.textAlign='right';for(let i=0;i<=4;i++){ctx.fillText((maxV-((maxV-minV)/4)*i).toFixed(1),pad.left-5,pad.top+(cH/4)*i+3);}
+  const ny1=pad.top+cH-((4.5-minV)/(maxV-minV))*cH,ny2=pad.top+cH-((4.0-minV)/(maxV-minV))*cH;
+  ctx.fillStyle='rgba(78,205,196,0.1)';ctx.fillRect(pad.left,ny1,cW,ny2-ny1);
+  ctx.beginPath();ctx.strokeStyle='#FF6B6B';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+  data.forEach((v,i)=>{const x=pad.left+(cW/(data.length-1))*i,y=pad.top+cH-((v-minV)/(maxV-minV))*cH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  const grad=ctx.createLinearGradient(0,pad.top,0,h-pad.bottom);grad.addColorStop(0,'rgba(255,107,107,0.2)');grad.addColorStop(1,'rgba(255,107,107,0)');
+  ctx.lineTo(pad.left+cW,h-pad.bottom);ctx.lineTo(pad.left,h-pad.bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  data.forEach((v,i)=>{const x=pad.left+(cW/(data.length-1))*i,y=pad.top+cH-((v-minV)/(maxV-minV))*cH;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='#FF6B6B';ctx.fill();ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();});
+  ctx.fillStyle='#B2BEC3';ctx.font='10px Noto Sans SC';ctx.textAlign='center';labels.forEach((l,i)=>{ctx.fillText(l,pad.left+(cW/(labels.length-1))*i,h-5);});
+}
+
+// ===================== API KEY MANAGEMENT =====================
+function updateApiKeyUI() {
+  const banner = document.getElementById('apiKeyBanner');
+  const badge = document.getElementById('profileKeyBadge');
+  if (apiKey) {
+    banner.className = 'api-key-banner connected';
+    banner.innerHTML = `<div class="akb-icon" style="background:rgba(0,184,148,.15)">✅</div><div class="akb-info"><div class="akb-title">百炼大模型已连接</div><div class="akb-desc">API Key: ${apiKey.slice(0,8)}****</div></div><i class="fas fa-chevron-right" style="color:var(--text-muted);font-size:12px"></i>`;
+    badge.textContent = '已连接'; badge.className = 'badge badge-green mi-badge';
+  } else {
+    banner.className = 'api-key-banner disconnected';
+    banner.innerHTML = `<div class="akb-icon" style="background:rgba(253,203,110,.2)">🔑</div><div class="akb-info"><div class="akb-title">未连接百炼大模型</div><div class="akb-desc">点击输入 API Key 启用 AI 真实识别</div></div><i class="fas fa-chevron-right" style="color:var(--text-muted);font-size:12px"></i>`;
+    badge.textContent = '未设置'; badge.className = 'badge badge-purple mi-badge';
+  }
+}
+
+function openApiKeyModal() {
+  document.getElementById('apiKeyInput').value = apiKey;
+  document.getElementById('apiKeyStatus').textContent = '';
+  document.getElementById('apiKeyModal').classList.add('show');
+}
+function closeApiKeyModal() { document.getElementById('apiKeyModal').classList.remove('show'); }
+
+async function verifyAndSaveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const statusEl = document.getElementById('apiKeyStatus');
+  const btn = document.getElementById('apiKeyVerifyBtn');
+  if (!key) { statusEl.textContent = '❌ 请输入 API Key'; statusEl.style.color = 'var(--red)'; return; }
+  btn.disabled = true; btn.style.opacity = '0.6';
+  statusEl.textContent = '🔄 正在验证...'; statusEl.style.color = 'var(--text-muted)';
+  try {
+    const resp = await fetch('/api/verify-key', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({api_key: key})
+    });
+    const data = await resp.json();
+    if (data.valid) {
+      apiKey = key; localStorage.setItem('bailian_api_key', key);
+      updateApiKeyUI();
+      statusEl.textContent = '✅ 验证成功！API Key 已保存'; statusEl.style.color = 'var(--green)';
+      setTimeout(() => closeApiKeyModal(), 1200);
+      showToast('✅ 百炼大模型连接成功！');
+    } else {
+      statusEl.textContent = '❌ ' + (data.error || '验证失败'); statusEl.style.color = 'var(--red)';
+    }
+  } catch(e) {
+    statusEl.textContent = '❌ 网络错误，请检查服务器'; statusEl.style.color = 'var(--red)';
+  }
+  btn.disabled = false; btn.style.opacity = '1';
+}
+
+// ===================== AI SCAN WITH BAILIAN =====================
+const scanTypeNames = {skin:'皮肤',eye:'眼睛',gum:'牙龈',poop:'便便'};
+const scanTypeIcons = {skin:'🐾',eye:'👁️',gum:'🦷',poop:'💩'};
+
+function selectScanType(type, el) {
+  currentScanType = type;
+  // Highlight selected
+  document.querySelectorAll('.scan-option').forEach(o => o.style.borderColor = 'transparent');
+  if(el) el.style.borderColor = 'var(--primary)';
+  // Show upload area
+  document.getElementById('scanUploadArea').style.display = 'block';
+  document.getElementById('scanUploadTitle').textContent = `上传${scanTypeNames[type]}照片`;
+  document.getElementById('scanAnalyzing').style.display = 'none';
+  document.getElementById('scanStreamResult').style.display = 'none';
+  // Reset image
+  resetScanImage();
+}
+
+function resetScanImage() {
+  scanImageBase64 = ''; scanImageMime = '';
+  const preview = document.getElementById('scanPreview');
+  const placeholder = document.getElementById('scanPlaceholder');
+  // Remove any existing image
+  const existingImg = preview.querySelector('img');
+  if(existingImg) existingImg.remove();
+  placeholder.style.display = 'flex';
+  document.getElementById('scanSubmitBtn').disabled = true;
+  document.getElementById('scanSubmitBtn').style.opacity = '0.5';
+}
+
+function triggerScanUpload() { document.getElementById('scanFileInput').click(); }
+function triggerScanCamera() { document.getElementById('scanCameraInput').click(); }
+
+function handleScanFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('❌ 请选择图片文件'); return; }
+  if (file.size > 10 * 1024 * 1024) { showToast('❌ 图片不能超过10MB'); return; }
+  scanImageMime = file.type;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const dataUrl = e.target.result;
+    scanImageBase64 = dataUrl.split(',')[1];
+    // Show preview
+    const preview = document.getElementById('scanPreview');
+    const placeholder = document.getElementById('scanPlaceholder');
+    placeholder.style.display = 'none';
+    let img = preview.querySelector('img');
+    if (!img) { img = document.createElement('img'); preview.insertBefore(img, placeholder); }
+    img.src = dataUrl;
+    img.style.cssText = 'width:100%;height:200px;object-fit:cover;display:block;border-radius:16px 16px 0 0';
+    document.getElementById('scanSubmitBtn').disabled = false;
+    document.getElementById('scanSubmitBtn').style.opacity = '1';
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+async function submitAIScan() {
+  if (!apiKey) { showToast('❌ 请先设置百炼 API Key'); openApiKeyModal(); return; }
+  if (!scanImageBase64) { showToast('❌ 请先上传宠物照片'); return; }
+  if (!currentScanType) { showToast('❌ 请先选择扫描类型'); return; }
+
+  // Show analyzing state
+  document.getElementById('scanUploadArea').style.display = 'none';
+  document.getElementById('scanAnalyzing').style.display = 'block';
+  document.getElementById('scanStreamResult').style.display = 'none';
+  document.getElementById('scanStreamPreview').textContent = '';
+  document.getElementById('aiPageRest').style.display = 'none';
+
+  try {
+    const resp = await fetch('/api/scan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        api_key: apiKey,
+        image_base64: scanImageBase64,
+        scan_type: currentScanType,
+        mime_type: scanImageMime
+      })
+    });
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = '';
+    const preview = document.getElementById('scanStreamPreview');
+
+    while(true) {
+      const {done, value} = await reader.read();
+      if(done) break;
+      const chunk = decoder.decode(value, {stream:true});
+      const lines = chunk.split('\n');
+      for(const line of lines) {
+        if(!line.startsWith('data: ')) continue;
+        const data = line.slice(6);
+        if(data.trim() === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(data);
+          if(parsed.error) {
+            showToast('❌ ' + parsed.error);
+            resetScan(); return;
+          }
+          if(parsed.content) {
+            fullText += parsed.content;
+            preview.textContent = fullText;
+            preview.scrollTop = preview.scrollHeight;
+          }
+        } catch(e) {}
+      }
+    }
+
+    // Show final result
+    document.getElementById('scanAnalyzing').style.display = 'none';
+    document.getElementById('scanStreamResult').style.display = 'block';
+    // Format markdown-like text to HTML
+    document.getElementById('ssrContent').innerHTML = formatAIResult(fullText);
+
+  } catch(e) {
+    showToast('❌ 请求失败：' + e.message);
+    resetScan();
+  }
+}
+
+function formatAIResult(text) {
+  // Simple markdown-like formatting
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/🟢/g,'<em>🟢</em>')
+    .replace(/🟡/g,'<em>🟡</em>')
+    .replace(/🔴/g,'<em>🔴</em>')
+    .replace(/\n/g,'<br>');
+}
+
+function resetScan() {
+  document.getElementById('scanUploadArea').style.display = 'none';
+  document.getElementById('scanAnalyzing').style.display = 'none';
+  document.getElementById('scanStreamResult').style.display = 'none';
+  document.getElementById('aiPageRest').style.display = 'block';
+  document.querySelectorAll('.scan-option').forEach(o => o.style.borderColor = 'transparent');
+  currentScanType = '';
+  resetScanImage();
+}
+
+// ===================== SHOP =====================
+function selectShopCat(el){document.querySelectorAll('.shop-cat').forEach(c=>c.classList.remove('active'));el.classList.add('active');}
+
+// ===================== HOSPITAL =====================
+function openHospitalPage(){document.getElementById('hospitalModal').classList.add('show');}
+function closeHospitalModal(){document.getElementById('hospitalModal').classList.remove('show');}
+function filterHospital(level){const n={green:'观察级',yellow:'预约级',red:'急诊级'};showToast(`🔍 已筛选：${n[level]}医院`);}
+
+// ===================== AI CHAT =====================
+const aiResponses = [
+  '根据您的描述，团子的情况需要进一步了解：<br><br>1. 粪便上次成型吗？<br>2. 饮水量有无变化？<br>3. 最近是否更换过猫粮？<br><br>💡 初步判断：可能由毛球堵塞或饮食变化导致便秘。',
+  '综合您提供的信息，AI初步判断：<br><br>🔴 <b>风险等级：中等</b><br>📋 <b>可能原因：</b>毛球堵塞 / 饮食性便秘<br><br>建议：增加饮水量、喂食猫草、如24h无排便建议就医',
+  '好的，已为您推荐附近医院。<br><br>📍 <b>瑞鹏宠物医院（朝阳店）</b><br>⏰ 24小时急诊 · 距您1.2km<br>💰 门诊 ¥80起'
+];
+let chatStep = 0;
+
+function openAIChat(){document.getElementById('aiChat').classList.add('show');chatStep=0;}
+function closeAIChat(){document.getElementById('aiChat').classList.remove('show');}
+function sendChatMsg(){
+  const input=document.getElementById('chatInput'),msg=input.value.trim();if(!msg)return;
+  const msgs=document.getElementById('chatMessages');
+  const userDiv=document.createElement('div');userDiv.className='msg user float-up';
+  userDiv.innerHTML=`<div class="msg-avatar">👤</div><div class="msg-bubble">${msg}</div>`;
+  msgs.appendChild(userDiv);input.value='';
+  const typingDiv=document.createElement('div');typingDiv.className='msg ai float-up';typingDiv.id='typing-indicator';
+  typingDiv.innerHTML=`<div class="msg-avatar">🤖</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(typingDiv);msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{const t=document.getElementById('typing-indicator');if(t)t.remove();
+    const aiDiv=document.createElement('div');aiDiv.className='msg ai float-up';
+    aiDiv.innerHTML=`<div class="msg-avatar">🤖</div><div class="msg-bubble">${chatStep<aiResponses.length?aiResponses[chatStep]:'感谢您的信任！如需更多帮助，可以随时咨询。🐾'}</div>`;
+    msgs.appendChild(aiDiv);msgs.scrollTop=msgs.scrollHeight;chatStep++;
+  },1500);
+}
+
+// ===================== MODAL CLOSE HANDLERS =====================
+document.getElementById('scanModal').addEventListener('click',function(e){if(e.target===this)closeScanModal();});
+document.getElementById('hospitalModal').addEventListener('click',function(e){if(e.target===this)closeHospitalModal();});
+document.getElementById('recordModal').addEventListener('click',function(e){if(e.target===this)closeRecordModal();});
+document.getElementById('apiKeyModal').addEventListener('click',function(e){if(e.target===this)closeApiKeyModal();});
+function closeScanModal(){document.getElementById('scanModal').classList.remove('show');}
+
+// Prevent pull-to-refresh
+document.body.addEventListener('touchmove',function(e){if(e.target.closest('.page')||e.target.closest('.chat-messages'))return;e.preventDefault();},{passive:false});
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('recordTime').value = new Date().toISOString().slice(0,16);
+  updateApiKeyUI();
+});
+</script>
+</body>
+</html>
